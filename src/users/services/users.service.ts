@@ -17,18 +17,53 @@ export class UsersService {
   ) {}
 
   async create(createUserDto: CreateUserDto): Promise<User> {
-    await this.ensureIdIsAvailable(createUserDto.id);
     await this.ensureEmailIsAvailable(createUserDto.email);
     const user = this.usersRepository.create(createUserDto);
     return this.usersRepository.save(user);
   }
 
+  async createAccount(data: {
+    name: string;
+    email: string;
+    passwordHash: string;
+    role?: User['role'];
+  }): Promise<User> {
+    await this.ensureEmailIsAvailable(data.email);
+    const user = this.usersRepository.create({
+      name: data.name,
+      email: data.email,
+      passwordHash: data.passwordHash,
+      role: data.role ?? 'User',
+      status: 'active',
+    });
+    return this.usersRepository.save(user);
+  }
+
+  findByEmailWithPassword(email: string): Promise<User | null> {
+    return this.usersRepository
+      .createQueryBuilder('user')
+      .addSelect('user.passwordHash')
+      .where('user.email = :email', { email })
+      .andWhere('user.status = :status', { status: 'active' })
+      .getOne();
+  }
+
+  findActiveById(id: number): Promise<User | null> {
+    return this.usersRepository.findOneBy({ id, status: 'active' });
+  }
+
   findAll(): Promise<User[]> {
-    return this.usersRepository.findBy({ isActive: true });
+    return this.usersRepository.find({
+      where: { status: 'active' },
+      order: { joinedDate: 'DESC' },
+    });
   }
 
   async findOne(id: string): Promise<User> {
-    const user = await this.usersRepository.findOneBy({ id, isActive: true });
+    const user = await this.usersRepository.findOneBy({
+      id: Number(id),
+      status: 'active',
+    });
     if (!user) {
       throw new NotFoundException(`El usuario con el id: ${id} no existe`);
     }
@@ -43,12 +78,40 @@ export class UsersService {
     }
 
     Object.assign(user, updateUserDto);
+    await this.usersRepository.save(user);
+    return this.findOne(id);
+  }
+
+  async updateProfile(
+    id: number,
+    data: Partial<
+      Pick<
+        User,
+        | 'name'
+        | 'phone'
+        | 'location'
+        | 'fitnessGoal'
+        | 'activityLevel'
+        | 'exerciseType'
+        | 'exerciseIntensity'
+        | 'exerciseMinutes'
+        | 'exerciseDays'
+        | 'cardioMachine'
+        | 'customTrainingExerciseIds'
+        | 'age'
+        | 'heightCm'
+        | 'weightKg'
+      >
+    >,
+  ): Promise<User> {
+    const user = await this.findOne(String(id));
+    Object.assign(user, data);
     return this.usersRepository.save(user);
   }
 
   async remove(id: string): Promise<void> {
     const user = await this.findOne(id);
-    user.isActive = false;
+    user.status = 'inactive';
     await this.usersRepository.save(user);
   }
 
@@ -57,15 +120,6 @@ export class UsersService {
     if (existingUser) {
       throw new ConflictException(
         'Ya existe un usuario con este correo electrónico',
-      );
-    }
-  }
-
-  private async ensureIdIsAvailable(id: string): Promise<void> {
-    const existingUser = await this.usersRepository.findOneBy({ id });
-    if (existingUser) {
-      throw new ConflictException(
-        'Ya existe un usuario con este número de identificación',
       );
     }
   }

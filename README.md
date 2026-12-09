@@ -10,7 +10,7 @@ cp .env.example .env
 npm run start:dev
 ```
 
-Por defecto usa SQLite y crea el archivo local `data/nutrifit.sqlite`. La API queda disponible en <http://localhost:3000>.
+Por defecto usa SQLite y crea el archivo local `data/nutrifit.sqlite`. La API queda disponible en <http://localhost:3001>.
 
 ## Configuración de base de datos
 
@@ -110,15 +110,15 @@ POST /users
 Content-Type: application/json
 
 {
-  "id": "1234567890",
   "name": "Carlos Tello",
   "email": "carlos@ejemplo.com",
-  "age": 30,
-  "phone": "+573101234567"
+  "role": "Nutritionist",
+  "phone": "+573101234567",
+  "specialties": ["Nutrición deportiva"]
 }
 ```
 
-El número de identificación (`id`) es obligatorio, solo acepta entre 5 y 20 dígitos y debe ser único. El correo electrónico también debe ser único. La API valida cuerpos, elimina campos no permitidos y rechaza valores inválidos.
+El nombre, correo y rol son obligatorios. Los perfiles pueden incluir teléfono, ubicación, biografía y especialidades. El correo electrónico debe ser único. La API valida cuerpos, elimina campos no permitidos y rechaza valores inválidos.
 
 ## Verificación
 
@@ -126,6 +126,18 @@ El número de identificación (`id`) es obligatorio, solo acepta entre 5 y 20 d�
 npm run format
 npm run lint
 npm run build
+```
+
+## Catálogo de ejercicios
+
+- `assets/exercises/exercises.json`: metadatos del catálogo de ejercicios.
+- `exercises/<categoría>/*.gif` e `index.json`: GIF organizados por categoría que sirve la API.
+- `scripts/organize-exercise-gifs.cjs`: regenera `exercises/` desde una carpeta local de GIF originales.
+
+Por defecto el script lee los GIF desde `vendor/exercises-dataset/videos`, una carpeta local que no se versiona. Si tus archivos están en otra ruta:
+
+```bash
+EXERCISE_VIDEOS_DIR=/ruta/a/tus/gifs node scripts/organize-exercise-gifs.cjs
 ```
 
 ## Licencia

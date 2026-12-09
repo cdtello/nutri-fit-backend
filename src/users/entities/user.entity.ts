@@ -1,9 +1,27 @@
-import { Column, Entity, PrimaryColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
+
+export const USER_ROLES = [
+  'Admin',
+  'Trainer',
+  'Nutritionist',
+  'User',
+  'Guest',
+] as const;
+
+export type UserRole = (typeof USER_ROLES)[number];
+
+export const USER_STATUSES = ['active', 'inactive'] as const;
+export type UserStatus = (typeof USER_STATUSES)[number];
 
 @Entity('users')
 export class User {
-  @PrimaryColumn({ length: 20 })
-  id!: string;
+  @PrimaryGeneratedColumn()
+  id!: number;
 
   @Column({ length: 100 })
   name!: string;
@@ -11,12 +29,63 @@ export class User {
   @Column({ unique: true, length: 254 })
   email!: string;
 
-  @Column({ type: 'integer' })
-  age!: number;
+  @Column({ nullable: true, select: false })
+  passwordHash?: string;
 
-  @Column({ length: 30 })
-  phone!: string;
+  @Column({ length: 30, default: 'User' })
+  role!: UserRole;
 
-  @Column({ default: true })
-  isActive!: boolean;
+  @Column({ nullable: true })
+  avatar?: string;
+
+  @Column({ length: 10, default: 'active' })
+  status!: UserStatus;
+
+  @CreateDateColumn()
+  joinedDate!: Date;
+
+  @Column({ type: 'text', nullable: true })
+  bio?: string;
+
+  @Column({ length: 30, nullable: true })
+  phone?: string;
+
+  @Column({ length: 100, nullable: true })
+  location?: string;
+
+  @Column({ type: 'simple-json', nullable: true })
+  specialties?: string[];
+
+  @Column({ length: 30, nullable: true })
+  fitnessGoal?: string;
+
+  @Column({ length: 30, nullable: true })
+  activityLevel?: string;
+
+  @Column({ length: 20, nullable: true })
+  exerciseType?: string;
+
+  @Column({ length: 20, nullable: true })
+  exerciseIntensity?: string;
+
+  @Column({ type: 'integer', nullable: true })
+  exerciseMinutes?: number;
+
+  @Column({ type: 'integer', nullable: true })
+  exerciseDays?: number;
+
+  @Column({ length: 30, nullable: true })
+  cardioMachine?: string;
+
+  @Column({ type: 'simple-json', nullable: true })
+  customTrainingExerciseIds?: string[][];
+
+  @Column({ type: 'integer', nullable: true })
+  age?: number;
+
+  @Column({ type: 'float', nullable: true })
+  heightCm?: number;
+
+  @Column({ type: 'float', nullable: true })
+  weightKg?: number;
 }

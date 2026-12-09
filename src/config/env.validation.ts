@@ -46,6 +46,11 @@ export function validateEnvironment(
       environment.DB_LOGGING ?? 'false',
       'DB_LOGGING',
     ),
+    SESSION_SECRET:
+      environment.SESSION_SECRET ?? 'nutrifit-local-development-secret',
+    ADMIN_NAME: environment.ADMIN_NAME ?? 'Administrador NutriFit',
+    ADMIN_EMAIL: environment.ADMIN_EMAIL ?? 'admin@nutrifit.local',
+    ADMIN_PASSWORD: environment.ADMIN_PASSWORD ?? 'Nutr1Fit-Local-2026!',
   };
 
   if (databaseType === 'sqlite') {

@@ -1,14 +1,19 @@
 import { Transform } from 'class-transformer';
 import {
   IsEmail,
-  IsInt,
+  IsArray,
+  IsIn,
   IsOptional,
   IsString,
   Length,
   Matches,
-  Max,
-  Min,
 } from 'class-validator';
+import {
+  USER_ROLES,
+  USER_STATUSES,
+  type UserRole,
+  type UserStatus,
+} from '../entities/user.entity';
 
 export class UpdateUserDto {
   @IsOptional()
@@ -23,13 +28,35 @@ export class UpdateUserDto {
   email?: string;
 
   @IsOptional()
-  @IsInt()
-  @Min(0)
-  @Max(130)
-  age?: number;
+  @IsIn(USER_ROLES)
+  role?: UserRole;
 
   @IsOptional()
   @IsString()
-  @Matches(/^\+?[0-9]{7,15}$/) // +? permite el prefijo internacional; [0-9]{7,15} exige entre 7 y 15 dígitos.
+  avatar?: string;
+
+  @IsOptional()
+  @IsIn(USER_STATUSES)
+  status?: UserStatus;
+
+  @IsOptional()
+  @IsString()
+  @Length(0, 1000)
+  bio?: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^\+?[0-9]{7,15}$/)
   phone?: string;
+
+  @IsOptional()
+  @IsString()
+  @Length(2, 100)
+  location?: string;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  @Length(1, 100, { each: true })
+  specialties?: string[];
 }

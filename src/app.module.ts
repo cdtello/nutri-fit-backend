@@ -3,6 +3,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule, type TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { validateEnvironment } from './config/env.validation';
 import { UsersModule } from './users/users.module';
+import { AuthModule } from './auth/auth.module';
+import { WellnessModule } from './wellness/wellness.module';
 
 @Module({
   imports: [
@@ -51,6 +53,8 @@ import { UsersModule } from './users/users.module';
       },
     }),
     UsersModule,
+    AuthModule,
+    WellnessModule,
   ],
 })
 export class AppModule {}
