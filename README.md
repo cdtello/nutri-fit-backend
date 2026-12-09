@@ -127,3 +127,7 @@ npm run format
 npm run lint
 npm run build
 ```
+
+## Licencia
+
+Distribuido bajo la licencia [MIT](LICENSE).
