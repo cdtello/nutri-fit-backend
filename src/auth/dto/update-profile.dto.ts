@@ -1,5 +1,26 @@
 import { Type } from 'class-transformer';
-import { IsIn, IsNumber, IsOptional, IsString, Length, Max, Min, Matches } from 'class-validator';
+import {
+  IsIn,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Length,
+  Max,
+  Min,
+  Matches,
+} from 'class-validator';
+import {
+  ACTIVITY_LEVELS,
+  CARDIO_MACHINES,
+  EXERCISE_INTENSITIES,
+  EXERCISE_TYPES,
+  FITNESS_GOALS,
+  type ActivityLevel,
+  type CardioMachine,
+  type ExerciseIntensity,
+  type ExerciseType,
+  type FitnessGoal,
+} from '../../users/entities/user.entity';
 
 export class UpdateProfileDto {
   @IsOptional()
@@ -18,20 +39,20 @@ export class UpdateProfileDto {
   location?: string;
 
   @IsOptional()
-  @IsIn(['lose_weight', 'gain_muscle', 'maintain', 'wellness'])
-  fitnessGoal?: string;
+  @IsIn(FITNESS_GOALS)
+  fitnessGoal?: FitnessGoal;
 
   @IsOptional()
-  @IsIn(['sedentary', 'light', 'moderate', 'active', 'very_active'])
-  activityLevel?: string;
+  @IsIn(ACTIVITY_LEVELS)
+  activityLevel?: ActivityLevel;
 
   @IsOptional()
-  @IsIn(['none', 'cardio', 'strength', 'mixed'])
-  exerciseType?: string;
+  @IsIn(EXERCISE_TYPES)
+  exerciseType?: ExerciseType;
 
   @IsOptional()
-  @IsIn(['light', 'moderate', 'intense'])
-  exerciseIntensity?: string;
+  @IsIn(EXERCISE_INTENSITIES)
+  exerciseIntensity?: ExerciseIntensity;
 
   @IsOptional()
   @Type(() => Number)
@@ -48,8 +69,8 @@ export class UpdateProfileDto {
   exerciseDays?: number;
 
   @IsOptional()
-  @IsIn(['none', 'treadmill', 'bike', 'elliptical'])
-  cardioMachine?: string;
+  @IsIn(CARDIO_MACHINES)
+  cardioMachine?: CardioMachine;
 
   @IsOptional()
   @Type(() => Number)

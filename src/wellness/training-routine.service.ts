@@ -28,66 +28,11 @@ export class TrainingRoutineService implements OnApplicationBootstrap {
   private async seedDefaultRoutine() {
     const existing = await this.routineRepository.findOne({
       where: { slug: DEFAULT_ROUTINE_SLUG },
-      relations: { days: { blocks: { exercises: true } } },
     });
     if (existing) {
-      let changed = false;
-      for (const day of existing.days) {
-        const sourceDay = FIT1_ROUTINE[day.position];
-        if (!sourceDay) continue;
-        if (day.title !== sourceDay.title) {
-          day.title = sourceDay.title;
-          changed = true;
-        }
-        for (const block of day.blocks) {
-          const sourceBlock = sourceDay.blocks[block.position];
-          if (!sourceBlock) continue;
-          const blockValues = {
-            sets: sourceBlock.sets,
-            restSeconds: parseRestSeconds(sourceBlock.rest) ?? null,
-            restLabel: sourceBlock.rest,
-            note: sourceBlock.note,
-            loadMode: sourceBlock.load.mode,
-            loadLabel: sourceBlock.load.label,
-          };
-          for (const [key, value] of Object.entries(blockValues)) {
-            if (block[key as keyof typeof block] !== value) {
-              Object.assign(block, { [key]: value });
-              changed = true;
-            }
-          }
-          const loadExerciseModes = sourceBlock.load.exerciseModes ?? null;
-          if (
-            JSON.stringify(block.loadExerciseModes ?? null) !==
-            JSON.stringify(loadExerciseModes)
-          ) {
-            block.loadExerciseModes = loadExerciseModes;
-            changed = true;
-          }
-          for (const exercise of block.exercises) {
-            const sourceExercise = sourceBlock.exercises[exercise.position];
-            if (!sourceExercise) continue;
-            const exerciseValues = {
-              exerciseId: sourceExercise.exerciseId,
-              name: sourceExercise.name,
-              reps: sourceExercise.reps,
-              variant: sourceExercise.variant ?? null,
-            };
-            for (const [key, value] of Object.entries(exerciseValues)) {
-              if (exercise[key as keyof typeof exercise] !== value) {
-                Object.assign(exercise, { [key]: value });
-                changed = true;
-              }
-            }
-          }
-        }
-      }
-      if (changed) {
-        await this.routineRepository.save(existing);
-        this.logger.log(
-          'Rutina fit1 sincronizada con sus prescripciones de carga',
-        );
-      }
+      this.logger.debug(
+        'Rutina fit1 ya existe; la base de datos conserva sus valores',
+      );
       return;
     }
 

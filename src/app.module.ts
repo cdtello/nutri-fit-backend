@@ -17,8 +17,18 @@ import { WellnessModule } from './wellness/wellness.module';
       inject: [ConfigService],
       useFactory: (configService: ConfigService): TypeOrmModuleOptions => {
         const databaseType = configService.get<string>('DB_TYPE', 'sqlite');
+        const isProduction =
+          configService.get<string>('NODE_ENV', 'development') === 'production';
         const synchronize =
-          configService.get<string>('DB_SYNCHRONIZE', 'true') === 'true';
+          configService.get<string>(
+            'DB_SYNCHRONIZE',
+            isProduction ? 'false' : 'true',
+          ) === 'true';
+        if (isProduction && synchronize) {
+          throw new Error(
+            'DB_SYNCHRONIZE no puede estar activo en producción; usa migraciones',
+          );
+        }
         const logging =
           configService.get<string>('DB_LOGGING', 'false') === 'true';
 

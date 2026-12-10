@@ -19,6 +19,38 @@ export type UserRole = (typeof USER_ROLES)[number];
 export const USER_STATUSES = ['active', 'inactive'] as const;
 export type UserStatus = (typeof USER_STATUSES)[number];
 
+export const FITNESS_GOALS = [
+  'lose_weight',
+  'gain_muscle',
+  'maintain',
+  'wellness',
+] as const;
+export type FitnessGoal = (typeof FITNESS_GOALS)[number];
+
+export const ACTIVITY_LEVELS = [
+  'sedentary',
+  'light',
+  'moderate',
+  'active',
+  'very_active',
+] as const;
+export type ActivityLevel = (typeof ACTIVITY_LEVELS)[number];
+
+export const EXERCISE_TYPES = ['none', 'cardio', 'strength', 'mixed'] as const;
+export type ExerciseType = (typeof EXERCISE_TYPES)[number];
+
+export const EXERCISE_INTENSITIES = ['light', 'moderate', 'intense'] as const;
+export type ExerciseIntensity = (typeof EXERCISE_INTENSITIES)[number];
+
+export const CARDIO_MACHINES = [
+  'none',
+  'treadmill',
+  'bike',
+  'elliptical',
+  'stairs',
+] as const;
+export type CardioMachine = (typeof CARDIO_MACHINES)[number];
+
 @Entity('users')
 export class User {
   @PrimaryGeneratedColumn()
@@ -58,16 +90,16 @@ export class User {
   specialties?: string[];
 
   @Column({ length: 30, nullable: true })
-  fitnessGoal?: string;
+  fitnessGoal?: FitnessGoal;
 
   @Column({ length: 30, nullable: true })
-  activityLevel?: string;
+  activityLevel?: ActivityLevel;
 
   @Column({ length: 20, nullable: true })
-  exerciseType?: string;
+  exerciseType?: ExerciseType;
 
   @Column({ length: 20, nullable: true })
-  exerciseIntensity?: string;
+  exerciseIntensity?: ExerciseIntensity;
 
   @Column({ type: 'integer', nullable: true })
   exerciseMinutes?: number;
@@ -76,7 +108,7 @@ export class User {
   exerciseDays?: number;
 
   @Column({ length: 30, nullable: true })
-  cardioMachine?: string;
+  cardioMachine?: CardioMachine;
 
   @Column({ type: 'simple-json', nullable: true })
   customTrainingExerciseIds?: string[][];

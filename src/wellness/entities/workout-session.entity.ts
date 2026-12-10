@@ -3,9 +3,12 @@ import {
   CreateDateColumn,
   Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { User } from '../../users/entities/user.entity';
 
 export type WorkoutBlockStatus = 'pending' | 'done' | 'canceled';
 export type WorkoutSessionStatus = 'in_progress' | 'completed';
@@ -23,6 +26,10 @@ export class WorkoutSession {
 
   @Column()
   userId!: number;
+
+  @ManyToOne(() => User, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'userId' })
+  user!: User;
 
   @Column({ length: 10 })
   workoutDate!: string;

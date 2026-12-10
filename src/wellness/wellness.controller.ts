@@ -1,12 +1,10 @@
 import {
   Body,
   Controller,
-  DefaultValuePipe,
   Delete,
   Get,
   Header,
   Param,
-  ParseEnumPipe,
   ParseIntPipe,
   Post,
   Put,
@@ -26,11 +24,10 @@ import { StartWorkoutSessionDto } from './dto/start-workout-session.dto';
 import { UpdateWorkoutBlockDto } from './dto/update-workout-block.dto';
 import { UpdateTrainingExerciseDto } from './dto/update-training-exercise.dto';
 import { UpdateCardioPreferencesDto } from './dto/update-cardio-preferences.dto';
-
-enum BasalSex {
-  Male = 'male',
-  Female = 'female',
-}
+import { NutritionService } from './nutrition/nutrition.service';
+import { NutritionQueryDto } from './dto/nutrition-query.dto';
+import { MealPlanDto } from './dto/meal-plan.dto';
+import { SaveTrainingDto } from './dto/save-training.dto';
 
 @Controller('wellness')
 @UseGuards(SessionAuthGuard)
@@ -38,34 +35,30 @@ export class WellnessController {
   constructor(
     private readonly wellnessService: WellnessService,
     private readonly exerciseCatalog: ExerciseCatalogService,
+    private readonly nutritionService: NutritionService,
   ) {}
 
   @Get('nutrition')
   nutrition(
     @Req() request: AuthenticatedRequest,
-    @Query(
-      'sex',
-      new DefaultValuePipe(BasalSex.Male),
-      new ParseEnumPipe(BasalSex),
-    )
-    sex: BasalSex,
+    @Query() query: NutritionQueryDto,
   ) {
-    return this.wellnessService.getPlan(request.authUser!.sub, sex);
+    return this.nutritionService.getPlan(request.authUser!.sub, query);
   }
 
   @Get('foods')
   foods() {
-    return this.wellnessService.getFoodCatalog();
+    return this.nutritionService.getFoodCatalog();
   }
 
   @Get('meals')
   meals(@Req() request: AuthenticatedRequest) {
-    return this.wellnessService.listMeals(request.authUser!.sub);
+    return this.nutritionService.listMeals(request.authUser!.sub);
   }
 
   @Post('meals')
   addMeal(@Req() request: AuthenticatedRequest, @Body() dto: SaveMealDto) {
-    return this.wellnessService.addMeal(request.authUser!.sub, dto);
+    return this.nutritionService.addMeal(request.authUser!.sub, dto);
   }
 
   @Put('meals/:id')
@@ -74,7 +67,7 @@ export class WellnessController {
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: SaveMealDto,
   ) {
-    return this.wellnessService.updateMeal(request.authUser!.sub, id, dto);
+    return this.nutritionService.updateMeal(request.authUser!.sub, id, dto);
   }
 
   @Delete('meals/:id')
@@ -82,7 +75,23 @@ export class WellnessController {
     @Req() request: AuthenticatedRequest,
     @Param('id', ParseIntPipe) id: number,
   ) {
-    return this.wellnessService.deleteMeal(request.authUser!.sub, id);
+    return this.nutritionService.deleteMeal(request.authUser!.sub, id);
+  }
+
+  @Post('meals/generate')
+  generateMealPlan(
+    @Req() request: AuthenticatedRequest,
+    @Body() dto: MealPlanDto,
+  ) {
+    return this.nutritionService.generateMealPlan(request.authUser!.sub, dto);
+  }
+
+  @Post('meals/rebalance')
+  rebalanceMealPlan(
+    @Req() request: AuthenticatedRequest,
+    @Body() dto: MealPlanDto,
+  ) {
+    return this.nutritionService.rebalanceMealPlan(request.authUser!.sub, dto);
   }
 
   @Get('training')
@@ -98,7 +107,7 @@ export class WellnessController {
   @Put('training')
   saveTraining(
     @Req() request: AuthenticatedRequest,
-    @Body() body: { exerciseIds?: string[][]; cardioMachine?: string },
+    @Body() body: SaveTrainingDto,
   ) {
     return this.wellnessService.saveTraining(request.authUser!.sub, body);
   }
