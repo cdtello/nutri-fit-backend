@@ -98,6 +98,7 @@ export class UsersService {
         | 'exerciseDays'
         | 'cardioMachine'
         | 'customTrainingExerciseIds'
+        | 'trainingPreferences'
         | 'age'
         | 'heightCm'
         | 'weightKg'

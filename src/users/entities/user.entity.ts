@@ -4,6 +4,7 @@ import {
   Entity,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+import type { TrainingPreferences } from '../../wellness/training-preferences.types';
 
 export const USER_ROLES = [
   'Admin',
@@ -79,6 +80,9 @@ export class User {
 
   @Column({ type: 'simple-json', nullable: true })
   customTrainingExerciseIds?: string[][];
+
+  @Column({ type: 'simple-json', nullable: true })
+  trainingPreferences?: TrainingPreferences;
 
   @Column({ type: 'integer', nullable: true })
   age?: number;

@@ -10,6 +10,11 @@ export const FIT1_ROUTINE: RoutineDay[] = [
         sets: 4,
         rest: '40–60 s',
         note: 'Subir carga en el press',
+        load: {
+          mode: 'constant',
+          label: 'Progresiva en el press · mismo peso en aperturas',
+          exerciseModes: { '0314': 'progressive' },
+        },
         exercises: [
           {
             exerciseId: '0314',
@@ -26,7 +31,8 @@ export const FIT1_ROUTINE: RoutineDay[] = [
       {
         sets: 4,
         rest: '60–90 s',
-        note: 'Carga constante; el PDF indica «máximo peso»',
+        note: 'Máximo peso constante',
+        load: { mode: 'constant', label: 'Máximo peso en todas las series' },
         exercises: [
           { exerciseId: '0025', name: 'Press plano con barra', reps: '12' },
           { exerciseId: '0596', name: 'Pec deck', reps: '20' },
@@ -35,7 +41,8 @@ export const FIT1_ROUTINE: RoutineDay[] = [
       {
         sets: 6,
         rest: '60–90 s',
-        note: 'Carga constante; el PDF indica «máximo peso»',
+        note: 'Máximo peso constante',
+        load: { mode: 'constant', label: 'Máximo peso en todas las series' },
         exercises: [
           {
             exerciseId: '0302',
@@ -54,7 +61,8 @@ export const FIT1_ROUTINE: RoutineDay[] = [
       {
         sets: 7,
         rest: '30 s',
-        note: 'Carga constante',
+        note: 'Peso corporal',
+        load: { mode: 'bodyweight', label: 'Trabajo con peso corporal' },
         exercises: [
           {
             exerciseId: '0620',
@@ -83,6 +91,7 @@ export const FIT1_ROUTINE: RoutineDay[] = [
         sets: 5,
         rest: '60 s',
         note: 'Mismo peso',
+        load: { mode: 'constant', label: 'Mismo peso en todas las series' },
         exercises: [
           {
             exerciseId: '0770',
@@ -95,6 +104,7 @@ export const FIT1_ROUTINE: RoutineDay[] = [
         sets: 5,
         rest: '60 s',
         note: 'Mismo peso',
+        load: { mode: 'constant', label: 'Mismo peso en todas las series' },
         exercises: [
           {
             exerciseId: '0739',
@@ -109,6 +119,7 @@ export const FIT1_ROUTINE: RoutineDay[] = [
         sets: 5,
         rest: '30 s',
         note: 'Mismo peso',
+        load: { mode: 'constant', label: 'Mismo peso en todas las series' },
         exercises: [
           { exerciseId: '0585', name: 'Extensión de cuádriceps', reps: '20' },
         ],
@@ -117,6 +128,7 @@ export const FIT1_ROUTINE: RoutineDay[] = [
         sets: 5,
         rest: '30 s',
         note: 'Mismo peso',
+        load: { mode: 'constant', label: 'Mismo peso en todas las series' },
         exercises: [
           {
             exerciseId: '0585',
@@ -130,6 +142,7 @@ export const FIT1_ROUTINE: RoutineDay[] = [
         sets: 6,
         rest: '40–60 s',
         note: 'Subir carga',
+        load: { mode: 'progressive', label: 'Subir carga en cada serie' },
         exercises: [
           {
             exerciseId: '0594',
@@ -152,6 +165,7 @@ export const FIT1_ROUTINE: RoutineDay[] = [
         sets: 4,
         rest: '60 s',
         note: 'Subir carga',
+        load: { mode: 'progressive', label: 'Subir carga en cada serie' },
         exercises: [
           {
             exerciseId: '2137',
@@ -169,6 +183,7 @@ export const FIT1_ROUTINE: RoutineDay[] = [
         sets: 4,
         rest: '60 s',
         note: 'Subir carga',
+        load: { mode: 'progressive', label: 'Subir carga en cada serie' },
         exercises: [
           {
             exerciseId: '1457',
@@ -186,6 +201,7 @@ export const FIT1_ROUTINE: RoutineDay[] = [
         sets: 4,
         rest: '60 s',
         note: 'Subir carga',
+        load: { mode: 'progressive', label: 'Subir carga en cada serie' },
         exercises: [
           {
             exerciseId: '0334',
@@ -204,6 +220,7 @@ export const FIT1_ROUTINE: RoutineDay[] = [
         sets: 4,
         rest: '60 s',
         note: 'Subir carga',
+        load: { mode: 'progressive', label: 'Subir carga en cada serie' },
         exercises: [
           {
             exerciseId: '0326',
@@ -220,7 +237,8 @@ export const FIT1_ROUTINE: RoutineDay[] = [
       {
         sets: 7,
         rest: '30 s',
-        note: 'Carga constante',
+        note: 'Peso corporal',
+        load: { mode: 'bodyweight', label: 'Trabajo con peso corporal' },
         exercises: [
           {
             exerciseId: '2429',
@@ -246,6 +264,11 @@ export const FIT1_ROUTINE: RoutineDay[] = [
         sets: 4,
         rest: '60–90 s',
         note: 'Subir carga en el curl con mancuerna',
+        load: {
+          mode: 'constant',
+          label: 'Progresiva en curl con mancuerna · mismo peso en polea',
+          exerciseModes: { '0285': 'progressive' },
+        },
         exercises: [
           {
             exerciseId: '0285',
@@ -263,6 +286,7 @@ export const FIT1_ROUTINE: RoutineDay[] = [
         sets: 4,
         rest: '40–60 s',
         note: 'Carga constante',
+        load: { mode: 'constant', label: 'Mismo peso en todas las series' },
         exercises: [
           {
             exerciseId: '0372',
@@ -280,6 +304,7 @@ export const FIT1_ROUTINE: RoutineDay[] = [
         sets: 4,
         rest: '40–60 s',
         note: 'Subir carga',
+        load: { mode: 'progressive', label: 'Subir carga en cada serie' },
         exercises: [
           {
             exerciseId: '0060',
@@ -297,6 +322,7 @@ export const FIT1_ROUTINE: RoutineDay[] = [
         sets: 4,
         rest: '40–60 s',
         note: 'Subir carga',
+        load: { mode: 'progressive', label: 'Subir carga en cada serie' },
         exercises: [
           {
             exerciseId: '0194',
@@ -314,7 +340,8 @@ export const FIT1_ROUTINE: RoutineDay[] = [
       {
         sets: 6,
         rest: '30 s',
-        note: 'Carga constante',
+        note: 'Peso corporal',
+        load: { mode: 'bodyweight', label: 'Trabajo con peso corporal' },
         exercises: [
           { exerciseId: '0129', name: 'Fondos de tríceps', reps: '15' },
         ],
@@ -323,6 +350,7 @@ export const FIT1_ROUTINE: RoutineDay[] = [
         sets: 6,
         rest: '40–60 s',
         note: 'Subir carga',
+        load: { mode: 'progressive', label: 'Subir carga en cada serie' },
         exercises: [
           {
             exerciseId: '0594',
@@ -345,6 +373,7 @@ export const FIT1_ROUTINE: RoutineDay[] = [
         sets: 5,
         rest: '30 s',
         note: 'Barra sin discos',
+        load: { mode: 'fixed', label: 'Barra sin discos' },
         exercises: [
           { exerciseId: '0032', name: 'Peso muerto con barra', reps: '20' },
         ],
@@ -353,6 +382,7 @@ export const FIT1_ROUTINE: RoutineDay[] = [
         sets: 5,
         rest: '30 s',
         note: 'Mismo peso',
+        load: { mode: 'constant', label: 'Mismo peso en todas las series' },
         exercises: [
           { exerciseId: '0586', name: 'Curl femoral acostado', reps: '20' },
         ],
@@ -361,6 +391,7 @@ export const FIT1_ROUTINE: RoutineDay[] = [
         sets: 5,
         rest: '30 s',
         note: 'Mismo peso',
+        load: { mode: 'constant', label: 'Mismo peso en todas las series' },
         exercises: [
           {
             exerciseId: '0582',
@@ -374,6 +405,7 @@ export const FIT1_ROUTINE: RoutineDay[] = [
         sets: 5,
         rest: '30 s',
         note: 'Mismo peso',
+        load: { mode: 'constant', label: 'Mismo peso en todas las series' },
         exercises: [
           {
             exerciseId: '0739',
@@ -388,6 +420,7 @@ export const FIT1_ROUTINE: RoutineDay[] = [
         sets: 5,
         rest: '40–60 s',
         note: 'Mismo peso',
+        load: { mode: 'constant', label: 'Mismo peso en todas las series' },
         exercises: [
           {
             exerciseId: '0598',
@@ -405,11 +438,16 @@ export const FIT1_ROUTINE: RoutineDay[] = [
         sets: 4,
         rest: '40 s',
         note: 'Subir carga en el remo',
+        load: {
+          mode: 'bodyweight',
+          label: 'Progresiva en remo · peso corporal en dominadas',
+          exerciseModes: { '0027': 'progressive' },
+        },
         exercises: [
           {
             exerciseId: '0027',
             name: 'Remo con barra',
-            reps: '20 / 15 / 12 / 10; el PDF indica «peso máximo»',
+            reps: '20 / 15 / 12 / 10',
           },
           { exerciseId: '0652', name: 'Dominadas', reps: '12' },
         ],
@@ -418,6 +456,7 @@ export const FIT1_ROUTINE: RoutineDay[] = [
         sets: 4,
         rest: '40–60 s',
         note: 'Subir carga',
+        load: { mode: 'progressive', label: 'Subir carga en cada serie' },
         exercises: [
           {
             exerciseId: '0150',
@@ -427,7 +466,7 @@ export const FIT1_ROUTINE: RoutineDay[] = [
           {
             exerciseId: '2616',
             name: 'Jalón en polea con agarre cerrado',
-            reps: '20 rápidas; el PDF indica «peso máximo»',
+            reps: '20 rápidas',
           },
         ],
       },
@@ -435,6 +474,7 @@ export const FIT1_ROUTINE: RoutineDay[] = [
         sets: 4,
         rest: '60 s',
         note: 'Carga constante',
+        load: { mode: 'constant', label: 'Mismo peso en todas las series' },
         exercises: [
           {
             exerciseId: '0180',
@@ -454,6 +494,7 @@ export const FIT1_ROUTINE: RoutineDay[] = [
         sets: 4,
         rest: '90 s',
         note: 'Carga constante',
+        load: { mode: 'constant', label: 'Mismo peso en todas las series' },
         exercises: [
           {
             exerciseId: '0220',
@@ -465,7 +506,8 @@ export const FIT1_ROUTINE: RoutineDay[] = [
       {
         sets: 7,
         rest: '30 s',
-        note: 'Carga constante',
+        note: 'Peso corporal',
+        load: { mode: 'bodyweight', label: 'Trabajo con peso corporal' },
         exercises: [
           {
             exerciseId: '0620',

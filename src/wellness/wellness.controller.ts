@@ -21,6 +21,11 @@ import { CreateProgressDto } from './dto/create-progress.dto';
 import { SaveMealDto } from './dto/save-meal.dto';
 import { WellnessService } from './wellness.service';
 import { ExerciseCatalogService } from './exercise-catalog.service';
+import { SaveExerciseMaxDto } from './dto/save-exercise-max.dto';
+import { StartWorkoutSessionDto } from './dto/start-workout-session.dto';
+import { UpdateWorkoutBlockDto } from './dto/update-workout-block.dto';
+import { UpdateTrainingExerciseDto } from './dto/update-training-exercise.dto';
+import { UpdateCardioPreferencesDto } from './dto/update-cardio-preferences.dto';
 
 enum BasalSex {
   Male = 'male',
@@ -96,6 +101,87 @@ export class WellnessController {
     @Body() body: { exerciseIds?: string[][]; cardioMachine?: string },
   ) {
     return this.wellnessService.saveTraining(request.authUser!.sub, body);
+  }
+
+  @Put('training/exercises/:exerciseKey')
+  updateTrainingExercise(
+    @Req() request: AuthenticatedRequest,
+    @Param('exerciseKey') exerciseKey: string,
+    @Body() dto: UpdateTrainingExerciseDto,
+  ) {
+    return this.wellnessService.updateTrainingExercise(
+      request.authUser!.sub,
+      exerciseKey,
+      dto,
+    );
+  }
+
+  @Put('training/cardio')
+  updateCardioPreferences(
+    @Req() request: AuthenticatedRequest,
+    @Body() dto: UpdateCardioPreferencesDto,
+  ) {
+    return this.wellnessService.updateCardioPreferences(
+      request.authUser!.sub,
+      dto,
+    );
+  }
+
+  @Put('exercise-maxes/:exerciseId')
+  saveExerciseMax(
+    @Req() request: AuthenticatedRequest,
+    @Param('exerciseId') exerciseId: string,
+    @Body() dto: SaveExerciseMaxDto,
+  ) {
+    return this.wellnessService.saveExerciseMax(
+      request.authUser!.sub,
+      exerciseId,
+      dto,
+    );
+  }
+
+  @Get('strength-progress')
+  strengthProgress(@Req() request: AuthenticatedRequest) {
+    return this.wellnessService.getStrengthProgress(request.authUser!.sub);
+  }
+
+  @Post('workout-sessions')
+  startWorkoutSession(
+    @Req() request: AuthenticatedRequest,
+    @Body() dto: StartWorkoutSessionDto,
+  ) {
+    return this.wellnessService.startWorkoutSession(request.authUser!.sub, dto);
+  }
+
+  @Put('workout-sessions/:id/blocks/:blockKey')
+  updateWorkoutBlock(
+    @Req() request: AuthenticatedRequest,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('blockKey') blockKey: string,
+    @Body() dto: UpdateWorkoutBlockDto,
+  ) {
+    return this.wellnessService.updateWorkoutBlock(
+      request.authUser!.sub,
+      id,
+      blockKey,
+      dto.status,
+    );
+  }
+
+  @Post('workout-sessions/:id/finish')
+  finishWorkoutSession(
+    @Req() request: AuthenticatedRequest,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.wellnessService.finishWorkoutSession(request.authUser!.sub, id);
+  }
+
+  @Post('workout-sessions/:id/reset')
+  resetWorkoutSession(
+    @Req() request: AuthenticatedRequest,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.wellnessService.resetWorkoutSession(request.authUser!.sub, id);
   }
 
   @Get('exercise-media/:filename')

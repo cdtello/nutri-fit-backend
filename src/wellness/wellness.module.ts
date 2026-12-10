@@ -12,6 +12,9 @@ import { WellnessController } from './wellness.controller';
 import { WellnessService } from './wellness.service';
 import { ExerciseCatalogService } from './exercise-catalog.service';
 import { TrainingRoutineService } from './training-routine.service';
+import { ExerciseMax } from './entities/exercise-max.entity';
+import { ExerciseStrengthEntry } from './entities/exercise-strength-entry.entity';
+import { WorkoutSession } from './entities/workout-session.entity';
 
 @Module({
   imports: [
@@ -22,6 +25,9 @@ import { TrainingRoutineService } from './training-routine.service';
       TrainingRoutineDay,
       TrainingRoutineBlock,
       TrainingRoutineExercise,
+      ExerciseMax,
+      ExerciseStrengthEntry,
+      WorkoutSession,
     ]),
     AuthModule,
     UsersModule,

@@ -1,7 +1,17 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { createReadStream, existsSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import type { RoutineBlock, RoutineDay } from './training-routine.types';
+import type {
+  RoutineBlock,
+  RoutineDay,
+  RoutineLoadMode,
+} from './training-routine.types';
+import type {
+  CardioIntensity,
+  CardioMode,
+  TrainingPreferences,
+} from './training-preferences.types';
+import { SMART_HIT_EFFORT, SMART_HIT_PROGRAMS } from './smart-hit-programs';
 
 type ExerciseRecord = {
   id: string;
@@ -134,9 +144,20 @@ const splits: Record<number, SessionTemplate[]> = {
 };
 
 const parseRestSeconds = (rest: string) => {
-  const match = rest.match(/\d+/);
-  return match ? Number(match[0]) : undefined;
+  const values = rest.match(/\d+/g)?.map(Number) ?? [];
+  return values.length ? Math.max(...values) : undefined;
 };
+
+const warmupMinutesByIntensity: Record<string, number> = {
+  light: 10,
+  moderate: 12,
+  intense: 15,
+};
+
+const calorieRange = (calories: number) => ({
+  min: Math.round(calories * 0.85),
+  max: Math.round(calories * 1.15),
+});
 
 const curatedIds: Record<string, string[]> = {
   quads: ['0739', '0585', '0743', '0755'],
@@ -251,6 +272,8 @@ const spanishNames: Record<string, string> = {
   '0874': 'Crunch de pie con cuerda',
   '0212': 'Crunch sentado en polea',
   '0600': 'Elevación de piernas y crunch en máquina',
+  '0796': 'Despliegue abdominal de pie con rodillo',
+  '0857': 'Despliegue abdominal con rodillo',
 };
 
 const gymEquipment = [
@@ -263,6 +286,7 @@ const gymEquipment = [
   'dumbbell',
   'barbell',
   'body weight',
+  'wheel roller',
 ];
 const cardioIds: Record<string, string> = {
   treadmill: '3666',
@@ -276,6 +300,44 @@ const cardioLabels: Record<string, string> = {
   bike: 'Bicicleta estática',
   elliptical: 'Elíptica',
   stairs: 'Escaladora',
+};
+
+const cardioTargets: Record<
+  string,
+  Record<CardioIntensity, { easy: string; steady: string; hard: string }>
+> = {
+  treadmill: {
+    low: { easy: '4 km/h', steady: '5 km/h', hard: '6.5 km/h' },
+    moderate: { easy: '4.5 km/h', steady: '6 km/h', hard: '9 km/h' },
+    high: { easy: '5 km/h', steady: '7.5 km/h', hard: '11 km/h' },
+  },
+  bike: {
+    low: {
+      easy: '55 rpm · nivel 2',
+      steady: '65 rpm · nivel 3',
+      hard: '75 rpm · nivel 5',
+    },
+    moderate: {
+      easy: '60 rpm · nivel 3',
+      steady: '75 rpm · nivel 5',
+      hard: '90 rpm · nivel 7',
+    },
+    high: {
+      easy: '65 rpm · nivel 4',
+      steady: '85 rpm · nivel 7',
+      hard: '105 rpm · nivel 10',
+    },
+  },
+  elliptical: {
+    low: { easy: 'nivel 2', steady: 'nivel 4', hard: 'nivel 6' },
+    moderate: { easy: 'nivel 3', steady: 'nivel 6', hard: 'nivel 9' },
+    high: { easy: 'nivel 4', steady: 'nivel 8', hard: 'nivel 12' },
+  },
+  stairs: {
+    low: { easy: 'nivel 2', steady: 'nivel 4', hard: 'nivel 6' },
+    moderate: { easy: 'nivel 3', steady: 'nivel 6', hard: 'nivel 9' },
+    high: { easy: 'nivel 4', steady: 'nivel 8', hard: 'nivel 12' },
+  },
 };
 
 @Injectable()
@@ -302,6 +364,7 @@ export class ExerciseCatalogService {
     return templates.map((template, dayIndex) => {
       const recovery = template.recovery === true && type !== 'cardio';
       const sessionIntensity = recovery ? 'light' : intensity;
+      const warmupMinutes = warmupMinutesByIntensity[sessionIntensity] ?? 12;
       const cardioOnly = type === 'cardio' || recovery;
       const cardioFocused = template.cardio === true;
       const customExercises = (customIds?.[dayIndex] ?? [])
@@ -373,12 +436,14 @@ export class ExerciseCatalogService {
       const cardioMet = cardioOnly
         ? ({ light: 4, moderate: 5, intense: 9 }[sessionIntensity] ?? 5)
         : 5;
-      const calories = Math.round(
-        (((strengthMet - 1) * strengthMinutes +
-          (cardioMet - 1) * cardioMinutes) *
-          weightKg) /
-          60,
+      const strengthCalories = Math.round(
+        ((strengthMet - 1) * strengthMinutes * weightKg) / 60,
       );
+      const cardioCalories = Math.round(
+        ((cardioMet - 1) * cardioMinutes * weightKg) / 60,
+      );
+      const warmupCalories = Math.round((2 * warmupMinutes * weightKg) / 60);
+      const calories = strengthCalories + cardioCalories + warmupCalories;
       const series =
         strengthMinutes < 35 || sessionIntensity === 'light' ? 2 : 3;
       const requestedPair = template.pairedIds ?? [];
@@ -462,11 +527,21 @@ export class ExerciseCatalogService {
               machine: cardioMachine === 'none' ? 'treadmill' : cardioMachine,
               minutes: cardioMinutes,
               pace: recovery ? 'suave' : 'moderado',
+              estimatedCalories: {
+                min: Math.round(cardioCalories * 0.85),
+                max: Math.round(cardioCalories * 1.15),
+              },
             }
           : undefined,
+        warmup: {
+          machine: cardioMachine === 'none' ? 'treadmill' : cardioMachine,
+          minutes: warmupMinutes,
+          pace: 'suave' as const,
+          estimatedCalories: calorieRange(warmupCalories),
+        },
         day: dayIndex + 1,
         title: type === 'cardio' ? `Cardio ${dayIndex + 1}` : template.title,
-        durationMinutes,
+        durationMinutes: durationMinutes + warmupMinutes,
         cardioMinutes,
         strengthMinutes,
         intensity:
@@ -476,6 +551,10 @@ export class ExerciseCatalogService {
         estimatedCalories: {
           min: Math.round(calories * 0.85),
           max: Math.round(calories * 1.15),
+        },
+        strengthEstimatedCalories: {
+          min: Math.round(strengthCalories * 0.85),
+          max: Math.round(strengthCalories * 1.15),
         },
         exercises,
       };
@@ -489,6 +568,7 @@ export class ExerciseCatalogService {
     minutes: number,
     weightKg: number,
     cardioMachine: string,
+    preferences?: TrainingPreferences,
   ) {
     if (routineDays.length === 0) return [];
     const totalDays = Math.min(7, days);
@@ -496,6 +576,7 @@ export class ExerciseCatalogService {
       cardioMachine === 'none' ? cardioIds.treadmill : cardioMachine;
     const strengthMet =
       { light: 3, moderate: 3.5, intense: 6 }[intensity] ?? 3.5;
+    const warmupMinutes = warmupMinutesByIntensity[intensity] ?? 12;
 
     return Array.from({ length: totalDays }, (_, dayIndex) => {
       const routine = routineDays[dayIndex];
@@ -503,13 +584,15 @@ export class ExerciseCatalogService {
 
       if (!routine) {
         const cardioMinutes = Math.min(40, minutes);
-        const calories = Math.round((3 * cardioMinutes * weightKg) / 60);
+        const cardioCalories = Math.round((3 * cardioMinutes * weightKg) / 60);
+        const warmupCalories = Math.round((2 * warmupMinutes * weightKg) / 60);
+        const calories = cardioCalories + warmupCalories;
         return {
           blocks: [],
           exercises: [],
           day,
           title: 'Recuperación activa',
-          durationMinutes: cardioMinutes,
+          durationMinutes: cardioMinutes + warmupMinutes,
           cardioMinutes,
           strengthMinutes: 0,
           recovery: true,
@@ -518,7 +601,21 @@ export class ExerciseCatalogService {
             min: Math.round(calories * 0.85),
             max: Math.round(calories * 1.15),
           },
-          cardio: { machine, minutes: cardioMinutes, pace: 'suave' as const },
+          cardio: {
+            machine,
+            minutes: cardioMinutes,
+            pace: 'suave' as const,
+            estimatedCalories: {
+              min: Math.round(cardioCalories * 0.85),
+              max: Math.round(cardioCalories * 1.15),
+            },
+          },
+          warmup: {
+            machine,
+            minutes: warmupMinutes,
+            pace: 'suave' as const,
+            estimatedCalories: calorieRange(warmupCalories),
+          },
         };
       }
 
@@ -526,25 +623,53 @@ export class ExerciseCatalogService {
       const blocks = routine.blocks
         .map((block: RoutineBlock, blockIndex) => {
           const exerciseKeys: string[] = [];
+          const resolvedLoadModes: RoutineLoadMode[] = [];
           block.exercises.forEach((item, exerciseIndex) => {
-            const record = this.exercises.find(
+            const original = this.exercises.find(
               (candidate) => candidate.id === item.exerciseId,
             );
-            if (!record) return;
+            if (!original) return;
             const key = `d${day}-b${blockIndex}-e${exerciseIndex}`;
+            const replacement = this.exercises.find(
+              (candidate) =>
+                candidate.id === preferences?.exerciseOverrides?.[key] &&
+                candidate.gif &&
+                candidate.body_part === original.body_part &&
+                candidate.target === original.target,
+            );
+            const record = replacement ?? original;
+            const loadMode =
+              preferences?.loadModes?.[key] ??
+              block.load.exerciseModes?.[item.exerciseId] ??
+              block.load.mode;
+            resolvedLoadModes.push(loadMode);
+            const loadInstruction =
+              loadMode === 'progressive'
+                ? 'Subir carga en cada serie'
+                : loadMode === 'constant'
+                  ? 'Mismo peso en todas las series'
+                  : loadMode === 'bodyweight'
+                    ? 'Trabajo con peso corporal'
+                    : block.load.mode === 'fixed'
+                      ? block.load.label
+                      : 'Carga fija definida para este ejercicio';
             exerciseKeys.push(key);
             exercises.push({
               key,
               id: record.id,
-              name: item.name,
+              name: replacement
+                ? (spanishNames[record.id] ?? record.name)
+                : item.name,
               bodyPart: record.body_part,
               target: record.target,
               equipment: record.equipment,
               prescription: `${block.sets} series · ${item.reps}`,
               sets: block.sets,
               repetitions: item.reps,
+              loadMode,
+              loadInstruction,
               restSeconds: parseRestSeconds(block.rest),
-              technique: item.variant,
+              technique: replacement ? undefined : item.variant,
               instructions: record.instruction_steps.es ?? [
                 record.instructions.es ?? record.instructions.en,
               ],
@@ -552,6 +677,17 @@ export class ExerciseCatalogService {
               gifUrl: `/api/wellness/exercise-media/${record.gif}`,
             });
           });
+          const uniqueLoadModes = new Set(resolvedLoadModes);
+          const loadLabel =
+            uniqueLoadModes.size > 1
+              ? 'Carga personalizada por ejercicio'
+              : resolvedLoadModes[0] === 'progressive'
+                ? 'Subir carga en cada serie'
+                : resolvedLoadModes[0] === 'constant'
+                  ? 'Mismo peso en todas las series'
+                  : resolvedLoadModes[0] === 'bodyweight'
+                    ? 'Trabajo con peso corporal'
+                    : 'Carga fija';
           return {
             index: blockIndex,
             type:
@@ -564,6 +700,8 @@ export class ExerciseCatalogService {
             restSeconds: parseRestSeconds(block.rest),
             restLabel: block.rest,
             note: block.note,
+            loadMode: resolvedLoadModes[0] ?? block.load.mode,
+            loadLabel,
             exerciseKeys,
           };
         })
@@ -572,17 +710,19 @@ export class ExerciseCatalogService {
       const cardioMinutes = Math.min(30, Math.round(minutes / 3));
       const durationMinutes = minutes;
       const strengthMinutes = durationMinutes - cardioMinutes;
-      const calories = Math.round(
-        (((strengthMet - 1) * strengthMinutes + 4 * cardioMinutes) * weightKg) /
-          60,
+      const strengthCalories = Math.round(
+        ((strengthMet - 1) * strengthMinutes * weightKg) / 60,
       );
+      const cardioCalories = Math.round((4 * cardioMinutes * weightKg) / 60);
+      const warmupCalories = Math.round((2 * warmupMinutes * weightKg) / 60);
+      const calories = strengthCalories + cardioCalories + warmupCalories;
 
       return {
         blocks,
         exercises,
         day,
         title: routine.title,
-        durationMinutes,
+        durationMinutes: durationMinutes + warmupMinutes,
         cardioMinutes,
         strengthMinutes,
         recovery: false,
@@ -594,7 +734,25 @@ export class ExerciseCatalogService {
           min: Math.round(calories * 0.85),
           max: Math.round(calories * 1.15),
         },
-        cardio: { machine, minutes: cardioMinutes, pace: 'moderado' as const },
+        strengthEstimatedCalories: {
+          min: Math.round(strengthCalories * 0.85),
+          max: Math.round(strengthCalories * 1.15),
+        },
+        cardio: {
+          machine,
+          minutes: cardioMinutes,
+          pace: 'moderado' as const,
+          estimatedCalories: {
+            min: Math.round(cardioCalories * 0.85),
+            max: Math.round(cardioCalories * 1.15),
+          },
+        },
+        warmup: {
+          machine,
+          minutes: warmupMinutes,
+          pace: 'suave' as const,
+          estimatedCalories: calorieRange(warmupCalories),
+        },
       };
     });
   }
@@ -669,6 +827,81 @@ export class ExerciseCatalogService {
     });
   }
 
+  cardioGuide(
+    machine: string,
+    minutes: number,
+    mode: CardioMode,
+    intensity: CardioIntensity,
+    hitLevel: 0 | 1 | 2 | 3 | 4 | 5 = 1,
+    hitDuration: 10 | 15 | 25 = 15,
+  ) {
+    if (mode === 'hiit' && machine === 'treadmill') {
+      const program = SMART_HIT_PROGRAMS[`${hitDuration}-${hitLevel}`];
+      return program.flatMap(([start, end, speed, effort]) => {
+        const presentation = SMART_HIT_EFFORT[effort];
+        return Array.from({ length: end - start }, (_, index) => ({
+          minute: start + index + 1,
+          phase:
+            effort === 'facil'
+              ? 'recovery'
+              : effort === 'intenso' || effort === 'maximo'
+                ? 'work'
+                : 'steady',
+          label: presentation.label,
+          target: `${speed} km/h`,
+          effort,
+          face: presentation.face,
+          color: presentation.color,
+        }));
+      });
+    }
+    const targets =
+      cardioTargets[machine]?.[intensity] ?? cardioTargets.treadmill.moderate;
+    const totalMinutes = Math.max(1, Math.trunc(minutes));
+    const warmupMinutes = Math.min(mode === 'hiit' ? 3 : 2, totalMinutes);
+    const cooldownMinutes = Math.min(
+      2,
+      Math.max(0, totalMinutes - warmupMinutes),
+    );
+
+    return Array.from({ length: totalMinutes }, (_, index) => {
+      const minute = index + 1;
+      const isWarmup = minute <= warmupMinutes;
+      const isCooldown = minute > totalMinutes - cooldownMinutes;
+      const isHard =
+        mode === 'hiit' &&
+        !isWarmup &&
+        !isCooldown &&
+        (minute - warmupMinutes) % 2 === 1;
+      const phase = isWarmup
+        ? 'warmup'
+        : isCooldown
+          ? 'cooldown'
+          : isHard
+            ? 'work'
+            : mode === 'hiit'
+              ? 'recovery'
+              : 'steady';
+      return {
+        minute,
+        phase,
+        label: {
+          warmup: 'Entrada en calor',
+          cooldown: 'Vuelta a la calma',
+          work: 'Intervalo intenso',
+          recovery: 'Recuperación activa',
+          steady: 'Ritmo estable',
+        }[phase],
+        target:
+          phase === 'work'
+            ? targets.hard
+            : phase === 'steady'
+              ? targets.steady
+              : targets.easy,
+      };
+    });
+  }
+
   catalog(query = '') {
     const normalized = query.trim().toLowerCase();
     return this.exercises
@@ -681,6 +914,11 @@ export class ExerciseCatalogService {
             .includes(normalized),
       )
       .map((item) => this.present(item));
+  }
+
+  findById(id: string) {
+    const exercise = this.exercises.find((item) => item.id === id);
+    return exercise ? this.present(exercise) : undefined;
   }
 
   validIds(ids: string[][]) {
