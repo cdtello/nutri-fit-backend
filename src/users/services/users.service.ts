@@ -8,6 +8,7 @@ import { Repository } from 'typeorm';
 import { CreateUserDto } from '../dto/create-user.dto';
 import { UpdateUserDto } from '../dto/update-user.dto';
 import { User } from '../entities/user.entity';
+import { createDefaultTrainingProfile } from '../../wellness/training-defaults';
 
 @Injectable()
 export class UsersService {
@@ -18,7 +19,10 @@ export class UsersService {
 
   async create(createUserDto: CreateUserDto): Promise<User> {
     await this.ensureEmailIsAvailable(createUserDto.email);
-    const user = this.usersRepository.create(createUserDto);
+    const user = this.usersRepository.create({
+      ...(createUserDto.role === 'User' ? createDefaultTrainingProfile() : {}),
+      ...createUserDto,
+    });
     return this.usersRepository.save(user);
   }
 
@@ -30,6 +34,9 @@ export class UsersService {
   }): Promise<User> {
     await this.ensureEmailIsAvailable(data.email);
     const user = this.usersRepository.create({
+      ...(data.role === undefined || data.role === 'User'
+        ? createDefaultTrainingProfile()
+        : {}),
       name: data.name,
       email: data.email,
       passwordHash: data.passwordHash,

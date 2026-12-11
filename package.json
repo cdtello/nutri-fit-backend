@@ -14,7 +14,8 @@
     "start:prod": "node dist/main",
     "lint": "eslint \"src/**/*.ts\"",
     "lint:fix": "eslint \"src/**/*.ts\" --fix",
-    "test:nutrition": "node --test -r ts-node/register test/nutrition-calculator.spec.ts"
+    "test:nutrition": "node --test -r ts-node/register test/nutrition-calculator.spec.ts",
+    "test:training": "node --test -r ts-node/register test/new-user-training.spec.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",

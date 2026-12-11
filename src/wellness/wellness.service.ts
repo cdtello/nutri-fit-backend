@@ -24,6 +24,7 @@ import { UpdateCardioPreferencesDto } from './dto/update-cardio-preferences.dto'
 import type { CardioIntensity, CardioMode } from './training-preferences.types';
 import { TRAINING_PRESENTATION } from './training-presentation.config';
 import type { SaveTrainingDto } from './dto/save-training.dto';
+import { DEFAULT_TRAINING_SETTINGS } from './training-defaults';
 
 type LoadExercise = Record<string, unknown> & {
   id: string;
@@ -74,17 +75,29 @@ export class WellnessService {
 
   async getTraining(userId: number) {
     const user = await this.requireCompleteProfile(userId);
-    const type = user.exerciseType ?? 'none';
-    const dayCount = type === 'none' ? 0 : (user.exerciseDays ?? 3);
-    const minutes = user.exerciseMinutes ?? 45;
-    const intensity = user.exerciseIntensity ?? 'moderate';
-    const cardioMachine = user.cardioMachine ?? 'treadmill';
+    const type = user.exerciseType ?? DEFAULT_TRAINING_SETTINGS.type;
+    const dayCount =
+      type === 'none'
+        ? 0
+        : (user.exerciseDays ?? DEFAULT_TRAINING_SETTINGS.daysPerWeek);
+    const minutes =
+      user.exerciseMinutes ?? DEFAULT_TRAINING_SETTINGS.sessionMinutes;
+    const intensity =
+      user.exerciseIntensity ?? DEFAULT_TRAINING_SETTINGS.intensity;
+    const cardioMachine =
+      user.cardioMachine ?? DEFAULT_TRAINING_SETTINGS.cardioMachine;
     const cardioMode: CardioMode =
-      user.trainingPreferences?.cardioMode ?? 'standard';
+      user.trainingPreferences?.cardioMode ??
+      DEFAULT_TRAINING_SETTINGS.cardioMode;
     const cardioIntensity: CardioIntensity =
-      user.trainingPreferences?.cardioIntensity ?? 'moderate';
-    const cardioHitLevel = user.trainingPreferences?.cardioHitLevel ?? 1;
-    const cardioHitDuration = user.trainingPreferences?.cardioHitDuration ?? 15;
+      user.trainingPreferences?.cardioIntensity ??
+      DEFAULT_TRAINING_SETTINGS.cardioIntensity;
+    const cardioHitLevel =
+      user.trainingPreferences?.cardioHitLevel ??
+      DEFAULT_TRAINING_SETTINGS.cardioHitLevel;
+    const cardioHitDuration =
+      user.trainingPreferences?.cardioHitDuration ??
+      DEFAULT_TRAINING_SETTINGS.cardioHitDuration;
     const routineDays =
       type === 'mixed' && dayCount >= 6
         ? await this.trainingRoutine.getDefaultRoutine()
