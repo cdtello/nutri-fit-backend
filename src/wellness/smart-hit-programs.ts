@@ -1,16 +1,15 @@
-export type SmartHitEffort =
+export type CardioHiitEffort =
   'facil' | 'moderado' | 'moderado-alto' | 'intenso' | 'maximo';
 
-export type SmartHitSegment = [
+export type CardioHiitSegment = [
   startMinute: number,
   endMinute: number,
   speed: string,
-  effort: SmartHitEffort,
+  effort: CardioHiitEffort,
 ];
 
-// Tablas oficiales de Smart HIT para caminadora publicadas por Smart Fit Colombia.
-// Se guardan como datos de referencia; la lógica solo selecciona nivel y duración.
-export const SMART_HIT_PROGRAMS: Record<string, SmartHitSegment[]> = {
+// Programas de intervalos de NutriFit para caminadora, organizados por duración y nivel.
+export const CARDIO_HIIT_PROGRAMS: Record<string, CardioHiitSegment[]> = {
   '10-0': [
     [0, 1, '4-4.5', 'facil'],
     [1, 3, '5-5.5', 'moderado'],
@@ -292,7 +291,7 @@ export const SMART_HIT_PROGRAMS: Record<string, SmartHitSegment[]> = {
   ],
 };
 
-export const SMART_HIT_EFFORT = {
+export const CARDIO_HIIT_EFFORT = {
   facil: { label: 'Fácil', face: '🙂', color: 'green' },
   moderado: { label: 'Moderado', face: '😊', color: 'blue' },
   'moderado-alto': { label: 'Moderado alto', face: '😐', color: 'yellow' },

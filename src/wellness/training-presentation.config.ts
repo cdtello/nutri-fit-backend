@@ -42,7 +42,7 @@ export const TRAINING_PRESENTATION = {
       { value: 'standard', label: 'Cardio estándar' },
       {
         value: 'hiit',
-        label: 'Smart HIT · caminadora',
+        label: 'Cardio HIIT · caminadora',
         machine: 'treadmill',
       },
     ],
@@ -51,17 +51,16 @@ export const TRAINING_PRESENTATION = {
       { value: 'moderate', label: 'Moderada' },
       { value: 'high', label: 'Alta' },
     ],
-    hitLevels: [0, 1, 2, 3, 4, 5],
-    hitDurations: [10, 15, 25],
-    efforts: [
-      { color: 'green', face: '🙂', label: 'Fácil' },
-      { color: 'blue', face: '😊', label: 'Moderado' },
-      { color: 'yellow', face: '😐', label: 'Medio alto' },
-      { color: 'orange', face: '😣', label: 'Intenso' },
-      { color: 'red', face: '🥵', label: 'Máximo' },
+    hitLevels: [
+      { value: 1, color: 'green', face: '🙂', label: 'Fácil' },
+      { value: 2, color: 'blue', face: '😊', label: 'Moderado' },
+      { value: 3, color: 'yellow', face: '😐', label: 'Medio alto' },
+      { value: 4, color: 'orange', face: '😣', label: 'Intenso' },
+      { value: 5, color: 'red', face: '🥵', label: 'Máximo' },
     ],
+    hitDurations: [10, 15, 25],
     descriptions: {
-      hiit: 'Programa Smart HIT oficial de Smart Fit Colombia para caminadora, con niveles 0 a 5 y velocidades por minuto.',
+      hiit: 'Alterna ritmos de recuperación y esfuerzo. Elige el nivel que mejor represente tu capacidad actual.',
       standard:
         'Mantiene un esfuerzo uniforme. Es más fácil de sostener y controlar durante sesiones largas.',
     },

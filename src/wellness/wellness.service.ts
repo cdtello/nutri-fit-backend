@@ -21,7 +21,11 @@ import {
 } from './entities/workout-session.entity';
 import { UpdateTrainingExerciseDto } from './dto/update-training-exercise.dto';
 import { UpdateCardioPreferencesDto } from './dto/update-cardio-preferences.dto';
-import type { CardioIntensity, CardioMode } from './training-preferences.types';
+import type {
+  CardioHitLevel,
+  CardioIntensity,
+  CardioMode,
+} from './training-preferences.types';
 import { TRAINING_PRESENTATION } from './training-presentation.config';
 import type { SaveTrainingDto } from './dto/save-training.dto';
 import { DEFAULT_TRAINING_SETTINGS } from './training-defaults';
@@ -92,9 +96,14 @@ export class WellnessService {
     const cardioIntensity: CardioIntensity =
       user.trainingPreferences?.cardioIntensity ??
       DEFAULT_TRAINING_SETTINGS.cardioIntensity;
-    const cardioHitLevel =
+    const storedCardioHitLevel = Number(
       user.trainingPreferences?.cardioHitLevel ??
-      DEFAULT_TRAINING_SETTINGS.cardioHitLevel;
+        DEFAULT_TRAINING_SETTINGS.cardioHitLevel,
+    );
+    const cardioHitLevel: CardioHitLevel =
+      storedCardioHitLevel >= 1 && storedCardioHitLevel <= 5
+        ? (storedCardioHitLevel as CardioHitLevel)
+        : DEFAULT_TRAINING_SETTINGS.cardioHitLevel;
     const cardioHitDuration =
       user.trainingPreferences?.cardioHitDuration ??
       DEFAULT_TRAINING_SETTINGS.cardioHitDuration;
@@ -252,7 +261,7 @@ export class WellnessService {
     const selectedMachine = dto.machine ?? user.cardioMachine ?? 'treadmill';
     if (dto.mode === 'hiit' && selectedMachine !== 'treadmill') {
       throw new BadRequestException(
-        'Smart HIT oficial está disponible únicamente para caminadora',
+        'El cardio HIIT está disponible únicamente para caminadora',
       );
     }
     const selectedMode =

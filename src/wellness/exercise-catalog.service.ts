@@ -7,11 +7,12 @@ import type {
   RoutineLoadMode,
 } from './training-routine.types';
 import type {
+  CardioHitLevel,
   CardioIntensity,
   CardioMode,
   TrainingPreferences,
 } from './training-preferences.types';
-import { SMART_HIT_EFFORT, SMART_HIT_PROGRAMS } from './smart-hit-programs';
+import { CARDIO_HIIT_EFFORT, CARDIO_HIIT_PROGRAMS } from './smart-hit-programs';
 
 type ExerciseRecord = {
   id: string;
@@ -832,13 +833,13 @@ export class ExerciseCatalogService {
     minutes: number,
     mode: CardioMode,
     intensity: CardioIntensity,
-    hitLevel: 0 | 1 | 2 | 3 | 4 | 5 = 1,
+    hitLevel: CardioHitLevel = 1,
     hitDuration: 10 | 15 | 25 = 15,
   ) {
     if (mode === 'hiit' && machine === 'treadmill') {
-      const program = SMART_HIT_PROGRAMS[`${hitDuration}-${hitLevel}`];
+      const program = CARDIO_HIIT_PROGRAMS[`${hitDuration}-${hitLevel}`];
       return program.flatMap(([start, end, speed, effort]) => {
-        const presentation = SMART_HIT_EFFORT[effort];
+        const presentation = CARDIO_HIIT_EFFORT[effort];
         return Array.from({ length: end - start }, (_, index) => ({
           minute: start + index + 1,
           phase:

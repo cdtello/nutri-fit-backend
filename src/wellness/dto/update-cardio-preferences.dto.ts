@@ -15,9 +15,9 @@ export class UpdateCardioPreferencesDto {
 
   @IsOptional()
   @IsInt()
-  @Min(0)
+  @Min(1)
   @Max(5)
-  hitLevel?: 0 | 1 | 2 | 3 | 4 | 5;
+  hitLevel?: 1 | 2 | 3 | 4 | 5;
 
   @IsOptional()
   @IsIn([10, 15, 25])

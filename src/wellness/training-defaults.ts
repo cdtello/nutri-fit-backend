@@ -5,6 +5,7 @@ import type {
 } from '../users/entities/user.entity';
 import type {
   CardioIntensity,
+  CardioHitLevel,
   CardioMode,
   TrainingPreferences,
 } from './training-preferences.types';
@@ -17,7 +18,7 @@ export type DefaultTrainingSettings = {
   cardioMachine: CardioMachine;
   cardioMode: CardioMode;
   cardioIntensity: CardioIntensity;
-  cardioHitLevel: 0 | 1 | 2 | 3 | 4 | 5;
+  cardioHitLevel: CardioHitLevel;
   cardioHitDuration: 10 | 15 | 25;
 };
 
