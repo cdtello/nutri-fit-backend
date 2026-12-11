@@ -307,13 +307,26 @@ export class WellnessService {
   }
 
   async getStrengthProgress(userId: number) {
-    const entries = await this.strengthRepository.find({
-      where: { userId },
-      order: { recordedAt: 'ASC' },
-    });
+    const [entries, routine] = await Promise.all([
+      this.strengthRepository.find({
+        where: { userId },
+        order: { recordedAt: 'ASC' },
+      }),
+      this.trainingRoutine.getDefaultRoutine(),
+    ]);
+    const routineNames = new Map(
+      routine.flatMap((day) =>
+        day.blocks.flatMap((block) =>
+          block.exercises.map(
+            (exercise) => [exercise.exerciseId, exercise.name] as const,
+          ),
+        ),
+      ),
+    );
     return entries.map((entry) => ({
       ...entry,
       exerciseName:
+        routineNames.get(entry.exerciseId) ??
         this.exerciseCatalog.findById(entry.exerciseId)?.name ??
         entry.exerciseId,
     }));
