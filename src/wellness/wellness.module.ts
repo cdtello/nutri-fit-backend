@@ -16,6 +16,7 @@ import { ExerciseMax } from './entities/exercise-max.entity';
 import { ExerciseStrengthEntry } from './entities/exercise-strength-entry.entity';
 import { WorkoutSession } from './entities/workout-session.entity';
 import { NutritionService } from './nutrition/nutrition.service';
+import { AchievementService } from './achievements/achievement.service';
 
 @Module({
   imports: [
@@ -39,6 +40,7 @@ import { NutritionService } from './nutrition/nutrition.service';
     NutritionService,
     ExerciseCatalogService,
     TrainingRoutineService,
+    AchievementService,
   ],
 })
 export class WellnessModule {}

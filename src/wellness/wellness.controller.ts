@@ -28,6 +28,7 @@ import { NutritionService } from './nutrition/nutrition.service';
 import { NutritionQueryDto } from './dto/nutrition-query.dto';
 import { MealPlanDto } from './dto/meal-plan.dto';
 import { SaveTrainingDto } from './dto/save-training.dto';
+import { AchievementService } from './achievements/achievement.service';
 
 @Controller('wellness')
 @UseGuards(SessionAuthGuard)
@@ -36,6 +37,7 @@ export class WellnessController {
     private readonly wellnessService: WellnessService,
     private readonly exerciseCatalog: ExerciseCatalogService,
     private readonly nutritionService: NutritionService,
+    private readonly achievementService: AchievementService,
   ) {}
 
   @Get('nutrition')
@@ -152,6 +154,11 @@ export class WellnessController {
   @Get('strength-progress')
   strengthProgress(@Req() request: AuthenticatedRequest) {
     return this.wellnessService.getStrengthProgress(request.authUser!.sub);
+  }
+
+  @Get('achievements/summary')
+  achievementSummary(@Req() request: AuthenticatedRequest) {
+    return this.achievementService.getSummary(request.authUser!.sub);
   }
 
   @Post('workout-sessions')

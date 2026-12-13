@@ -15,6 +15,28 @@ function validatePort(value: string, name: string): string {
   return value;
 }
 
+function validateIntegerRange(
+  value: string,
+  name: string,
+  minimum: number,
+  maximum: number,
+): string {
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed < minimum || parsed > maximum) {
+    throw new Error(`${name} debe estar entre ${minimum} y ${maximum}`);
+  }
+  return value;
+}
+
+function validateTimeZone(value: string): string {
+  try {
+    new Intl.DateTimeFormat('es-CO', { timeZone: value }).format();
+    return value;
+  } catch {
+    throw new Error('APP_TIME_ZONE debe ser una zona horaria válida');
+  }
+}
+
 function getRequiredValue(
   environment: Record<string, string | undefined>,
   name: string,
@@ -51,6 +73,15 @@ export function validateEnvironment(
     ADMIN_NAME: environment.ADMIN_NAME ?? 'Administrador NutriFit',
     ADMIN_EMAIL: environment.ADMIN_EMAIL ?? 'admin@nutrifit.local',
     ADMIN_PASSWORD: environment.ADMIN_PASSWORD ?? 'Nutr1Fit-Local-2026!',
+    APP_TIME_ZONE: validateTimeZone(
+      environment.APP_TIME_ZONE ?? 'America/Bogota',
+    ),
+    ACHIEVEMENT_MIN_COMPLETION_PERCENTAGE: validateIntegerRange(
+      environment.ACHIEVEMENT_MIN_COMPLETION_PERCENTAGE ?? '50',
+      'ACHIEVEMENT_MIN_COMPLETION_PERCENTAGE',
+      1,
+      100,
+    ),
   };
 
   if (databaseType === 'sqlite') {
