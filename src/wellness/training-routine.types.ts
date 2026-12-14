@@ -6,10 +6,7 @@ export type RoutineExercise = {
 };
 
 export type RoutineLoadMode =
-  | 'progressive'
-  | 'constant'
-  | 'bodyweight'
-  | 'fixed';
+  'progressive' | 'constant' | 'bodyweight' | 'fixed';
 
 export type RoutineLoadPrescription = {
   mode: RoutineLoadMode;

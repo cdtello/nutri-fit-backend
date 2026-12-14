@@ -4,7 +4,12 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { createHmac, randomBytes, scrypt as nodeScrypt, timingSafeEqual } from 'crypto';
+import {
+  createHmac,
+  randomBytes,
+  scrypt as nodeScrypt,
+  timingSafeEqual,
+} from 'crypto';
 import { promisify } from 'util';
 import { UsersService } from '../users/services/users.service';
 import type { User } from '../users/entities/user.entity';
@@ -21,16 +26,16 @@ export class AuthService implements OnModuleInit {
 
   async onModuleInit(): Promise<void> {
     const email = this.configService
-      .get<string>('ADMIN_EMAIL', 'admin@nutrifit.local')
+      .getOrThrow<string>('ADMIN_EMAIL')
       .trim()
       .toLowerCase();
     const existing = await this.usersService.findByEmailWithPassword(email);
     if (!existing) {
       await this.usersService.createAccount({
-        name: this.configService.get<string>('ADMIN_NAME', 'Administrador NutriFit'),
+        name: this.configService.getOrThrow<string>('ADMIN_NAME'),
         email,
         passwordHash: await this.hashPassword(
-          this.configService.get<string>('ADMIN_PASSWORD', 'Nutr1Fit-Local-2026!'),
+          this.configService.getOrThrow<string>('ADMIN_PASSWORD'),
         ),
         role: 'Admin',
       });
@@ -50,7 +55,10 @@ export class AuthService implements OnModuleInit {
     const user = await this.usersService.findByEmailWithPassword(
       email.trim().toLowerCase(),
     );
-    if (!user?.passwordHash || !(await this.verifyPassword(password, user.passwordHash))) {
+    if (
+      !user?.passwordHash ||
+      !(await this.verifyPassword(password, user.passwordHash))
+    ) {
       throw new UnauthorizedException('Correo o contraseña incorrectos');
     }
     delete user.passwordHash;
@@ -69,7 +77,8 @@ export class AuthService implements OnModuleInit {
 
   verifySession(token: string): SessionPayload {
     const [encoded, signature] = token.split('.');
-    if (!encoded || !signature) throw new UnauthorizedException('Sesión inválida');
+    if (!encoded || !signature)
+      throw new UnauthorizedException('Sesión inválida');
     const expected = this.sign(encoded);
     const actualBuffer = Buffer.from(signature);
     const expectedBuffer = Buffer.from(expected);
@@ -91,7 +100,7 @@ export class AuthService implements OnModuleInit {
   private sign(value: string): string {
     return createHmac(
       'sha256',
-      this.configService.get<string>('SESSION_SECRET', 'nutrifit-local-development-secret'),
+      this.configService.getOrThrow<string>('SESSION_SECRET'),
     )
       .update(value)
       .digest('base64url');
@@ -103,11 +112,18 @@ export class AuthService implements OnModuleInit {
     return `${salt}:${hash.toString('hex')}`;
   }
 
-  private async verifyPassword(password: string, stored: string): Promise<boolean> {
+  private async verifyPassword(
+    password: string,
+    stored: string,
+  ): Promise<boolean> {
     const [salt, hashHex] = stored.split(':');
     if (!salt || !hashHex) return false;
     const storedHash = Buffer.from(hashHex, 'hex');
-    const candidate = (await scrypt(password, salt, storedHash.length)) as Buffer;
+    const candidate = (await scrypt(
+      password,
+      salt,
+      storedHash.length,
+    )) as Buffer;
     return timingSafeEqual(storedHash, candidate);
   }
 }

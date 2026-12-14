@@ -1,4 +1,13 @@
-import { Body, Controller, Get, Post, Put, Req, Res, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Req,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
 import type { Response } from 'express';
 import { UsersService } from '../users/services/users.service';
 import { AuthService } from './auth.service';
@@ -7,6 +16,7 @@ import { RegisterDto } from './dto/register.dto';
 import { SessionAuthGuard } from './session-auth.guard';
 import type { AuthenticatedRequest } from './auth.types';
 import { UpdateProfileDto } from './dto/update-profile.dto';
+import { PROFILE_OPTIONS } from '../users/profile-options';
 
 @Controller('auth')
 export class AuthController {
@@ -16,14 +26,24 @@ export class AuthController {
   ) {}
 
   @Post('register')
-  async register(@Body() dto: RegisterDto, @Res({ passthrough: true }) response: Response) {
-    const user = await this.authService.register(dto.name, dto.email, dto.password);
+  async register(
+    @Body() dto: RegisterDto,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const user = await this.authService.register(
+      dto.name,
+      dto.email,
+      dto.password,
+    );
     this.setSessionCookie(response, this.authService.createSession(user));
     return user;
   }
 
   @Post('login')
-  async login(@Body() dto: LoginDto, @Res({ passthrough: true }) response: Response) {
+  async login(
+    @Body() dto: LoginDto,
+    @Res({ passthrough: true }) response: Response,
+  ) {
     const user = await this.authService.login(dto.email, dto.password);
     this.setSessionCookie(response, this.authService.createSession(user));
     return user;
@@ -42,6 +62,12 @@ export class AuthController {
   @UseGuards(SessionAuthGuard)
   async me(@Req() request: AuthenticatedRequest) {
     return this.usersService.findActiveById(request.authUser!.sub);
+  }
+
+  @Get('profile-options')
+  @UseGuards(SessionAuthGuard)
+  profileOptions() {
+    return PROFILE_OPTIONS;
   }
 
   @Put('me')

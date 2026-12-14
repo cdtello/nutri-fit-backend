@@ -13,6 +13,7 @@ import type {
   TrainingPreferences,
 } from './training-preferences.types';
 import { CARDIO_HIIT_EFFORT, CARDIO_HIIT_PROGRAMS } from './smart-hit-programs';
+import { exercisePresentation } from './exercise-presentation.config';
 
 type ExerciseRecord = {
   id: string;
@@ -493,6 +494,7 @@ export class ExerciseCatalogService {
           id: exercise.id,
           name: spanishNames[exercise.id] ?? exercise.name,
           bodyPart: exercise.body_part,
+          ...exercisePresentation(exercise.body_part, exercise.equipment),
           target: exercise.target,
           equipment: exercise.equipment,
           technique: isPyramid
@@ -662,6 +664,7 @@ export class ExerciseCatalogService {
                 ? (spanishNames[record.id] ?? record.name)
                 : item.name,
               bodyPart: record.body_part,
+              ...exercisePresentation(record.body_part, record.equipment),
               target: record.target,
               equipment: record.equipment,
               prescription: `${block.sets} series · ${item.reps}`,
@@ -937,6 +940,7 @@ export class ExerciseCatalogService {
       id: exercise.id,
       name: spanishNames[exercise.id] ?? exercise.name,
       bodyPart: exercise.body_part,
+      ...exercisePresentation(exercise.body_part, exercise.equipment),
       target: exercise.target,
       equipment: exercise.equipment,
       instructions: exercise.instruction_steps.es ?? [

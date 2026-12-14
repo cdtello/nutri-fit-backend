@@ -144,6 +144,7 @@ export function calculateNutritionPlan(
       exerciseMinutes: NUTRITION_POLICY.exerciseMinutes,
       exerciseDays: NUTRITION_POLICY.exerciseDays,
       sexes: NUTRITION_OPTIONS.sexes,
+      mealFormats: NUTRITION_OPTIONS.mealFormats,
     },
     explanations: {
       basal: `Mifflin–St Jeor · 10 × ${weightKg} + 6,25 × ${heightCm} − 5 × ${age} ${sexAdjustment >= 0 ? '+' : '−'} ${Math.abs(sexAdjustment)} = ${basalCalories} kcal/día (redondeado).`,

@@ -41,6 +41,10 @@ export const NUTRITION_OPTIONS = {
     { value: 'male', label: 'Masculino (+5)' },
     { value: 'female', label: 'Femenino (−161)' },
   ],
+  mealFormats: [
+    { value: 'three', label: '3 comidas' },
+    { value: 'six', label: '6 comidas' },
+  ],
 } as const;
 
 export const MEAL_PLAN_TEMPLATES: Record<MealPlanFormat, MealPlanEntry[]> = {

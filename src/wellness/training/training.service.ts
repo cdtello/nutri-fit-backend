@@ -5,30 +5,23 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { UsersService } from '../users/services/users.service';
-import { CreateProgressDto } from './dto/create-progress.dto';
-import { ProgressEntry } from './entities/progress-entry.entity';
-import { ExerciseCatalogService } from './exercise-catalog.service';
-import { TrainingRoutineService } from './training-routine.service';
-import type { RoutineLoadMode } from './training-routine.types';
-import { ExerciseMax } from './entities/exercise-max.entity';
-import { ExerciseStrengthEntry } from './entities/exercise-strength-entry.entity';
-import { SaveExerciseMaxDto } from './dto/save-exercise-max.dto';
-import { StartWorkoutSessionDto } from './dto/start-workout-session.dto';
-import {
-  WorkoutSession,
-  type WorkoutBlockStatus,
-} from './entities/workout-session.entity';
-import { UpdateTrainingExerciseDto } from './dto/update-training-exercise.dto';
-import { UpdateCardioPreferencesDto } from './dto/update-cardio-preferences.dto';
+import { UsersService } from '../../users/services/users.service';
+import { ExerciseCatalogService } from '../exercise-catalog.service';
+import { TrainingRoutineService } from '../training-routine.service';
+import type { RoutineLoadMode } from '../training-routine.types';
+import { ExerciseMax } from '../entities/exercise-max.entity';
+import { ExerciseStrengthEntry } from '../entities/exercise-strength-entry.entity';
+import { SaveExerciseMaxDto } from '../dto/save-exercise-max.dto';
+import { UpdateTrainingExerciseDto } from '../dto/update-training-exercise.dto';
+import { UpdateCardioPreferencesDto } from '../dto/update-cardio-preferences.dto';
 import type {
   CardioHitLevel,
   CardioIntensity,
   CardioMode,
-} from './training-preferences.types';
-import { TRAINING_PRESENTATION } from './training-presentation.config';
-import type { SaveTrainingDto } from './dto/save-training.dto';
-import { DEFAULT_TRAINING_SETTINGS } from './training-defaults';
+} from '../training-preferences.types';
+import { TRAINING_PRESENTATION } from '../training-presentation.config';
+import type { SaveTrainingDto } from '../dto/save-training.dto';
+import { DEFAULT_TRAINING_SETTINGS } from '../training-defaults';
 
 type LoadExercise = Record<string, unknown> & {
   id: string;
@@ -62,17 +55,13 @@ type LoadSession = Record<string, unknown> & {
 };
 
 @Injectable()
-export class WellnessService {
+export class TrainingService {
   constructor(
     private readonly usersService: UsersService,
-    @InjectRepository(ProgressEntry)
-    private readonly progressRepository: Repository<ProgressEntry>,
     @InjectRepository(ExerciseMax)
     private readonly exerciseMaxRepository: Repository<ExerciseMax>,
     @InjectRepository(ExerciseStrengthEntry)
     private readonly strengthRepository: Repository<ExerciseStrengthEntry>,
-    @InjectRepository(WorkoutSession)
-    private readonly workoutSessionRepository: Repository<WorkoutSession>,
     private readonly exerciseCatalog: ExerciseCatalogService,
     private readonly trainingRoutine: TrainingRoutineService,
   ) {}
@@ -108,7 +97,7 @@ export class WellnessService {
       user.trainingPreferences?.cardioHitDuration ??
       DEFAULT_TRAINING_SETTINGS.cardioHitDuration;
     const routineDays =
-      type === 'mixed' && dayCount >= 6
+      type === 'mixed' && dayCount > 0
         ? await this.trainingRoutine.getDefaultRoutine()
         : [];
     const rawSessions = routineDays.length
@@ -341,124 +330,6 @@ export class WellnessService {
     }));
   }
 
-  async startWorkoutSession(userId: number, dto: StartWorkoutSessionDto) {
-    const uniqueKeys = [...new Set(dto.blockKeys)];
-    let session = await this.workoutSessionRepository.findOne({
-      where: { userId, workoutDate: dto.date, planDay: dto.day },
-    });
-
-    if (!session) {
-      const newSession = this.workoutSessionRepository.create({
-        userId,
-        workoutDate: dto.date,
-        planDay: dto.day,
-        status: 'in_progress',
-        blocks: uniqueKeys.map((key) => ({
-          key,
-          status: 'pending' as const,
-        })),
-      });
-      // React can request the same daily session twice while mounting. Let the
-      // database atomically keep the first insert, then return that shared row.
-      await this.workoutSessionRepository
-        .createQueryBuilder()
-        .insert()
-        .values(newSession)
-        .orIgnore()
-        .execute();
-      session = await this.workoutSessionRepository.findOne({
-        where: { userId, workoutDate: dto.date, planDay: dto.day },
-      });
-      if (!session) {
-        throw new Error('No fue posible iniciar la sesión de entrenamiento');
-      }
-    } else if (session.status === 'in_progress') {
-      const known = new Set(session.blocks.map((block) => block.key));
-      const missing = uniqueKeys
-        .filter((key) => !known.has(key))
-        .map((key) => ({ key, status: 'pending' as const }));
-      if (missing.length) {
-        session.blocks = [...session.blocks, ...missing];
-        session = await this.workoutSessionRepository.save(session);
-      }
-    }
-
-    return this.presentWorkoutSession(session);
-  }
-
-  async updateWorkoutBlock(
-    userId: number,
-    sessionId: number,
-    blockKey: string,
-    status: WorkoutBlockStatus,
-  ) {
-    const session = await this.requireWorkoutSession(userId, sessionId);
-    if (session.status === 'completed') {
-      throw new BadRequestException('Este entrenamiento ya fue terminado');
-    }
-    const block = session.blocks.find((item) => item.key === blockKey);
-    if (!block) throw new NotFoundException('Bloque no encontrado');
-
-    block.status = status;
-    block.updatedAt = new Date().toISOString();
-    if (session.blocks.every((item) => item.status === 'done')) {
-      session.status = 'completed';
-      session.completedAt = new Date().toISOString();
-    }
-    const saved = await this.workoutSessionRepository.save(session);
-    return this.presentWorkoutSession(saved);
-  }
-
-  async finishWorkoutSession(userId: number, sessionId: number) {
-    const session = await this.requireWorkoutSession(userId, sessionId);
-    if (session.status === 'completed')
-      return this.presentWorkoutSession(session);
-
-    const now = new Date();
-    session.blocks = session.blocks.map((block) =>
-      block.status === 'pending'
-        ? {
-            ...block,
-            status: 'canceled' as const,
-            updatedAt: now.toISOString(),
-          }
-        : block,
-    );
-    session.status = 'completed';
-    session.completedAt = now.toISOString();
-    const saved = await this.workoutSessionRepository.save(session);
-    return this.presentWorkoutSession(saved);
-  }
-
-  async resetWorkoutSession(userId: number, sessionId: number) {
-    const session = await this.requireWorkoutSession(userId, sessionId);
-    session.status = 'in_progress';
-    session.completedAt = null;
-    session.blocks = session.blocks.map((block) => ({
-      key: block.key,
-      status: 'pending' as const,
-    }));
-    const saved = await this.workoutSessionRepository.save(session);
-    return this.presentWorkoutSession(saved);
-  }
-
-  listProgress(userId: number): Promise<ProgressEntry[]> {
-    return this.progressRepository.find({
-      where: { userId },
-      order: { recordedAt: 'ASC' },
-    });
-  }
-
-  async addProgress(
-    userId: number,
-    dto: CreateProgressDto,
-  ): Promise<ProgressEntry> {
-    await this.usersService.updateProfile(userId, { weightKg: dto.weightKg });
-    return this.progressRepository.save(
-      this.progressRepository.create({ userId, ...dto }),
-    );
-  }
-
   private addWeightGuidance(exercise: LoadExercise, maxWeightKg?: number) {
     const bodyPart = exercise.bodyPart ?? '';
     const loadMode: RoutineLoadMode =
@@ -484,33 +355,6 @@ export class WellnessService {
       supportsWeight: true,
       maxWeightKg,
       suggestedWeightsKg,
-    };
-  }
-
-  private async requireWorkoutSession(userId: number, sessionId: number) {
-    const session = await this.workoutSessionRepository.findOne({
-      where: { id: sessionId, userId },
-    });
-    if (!session) throw new NotFoundException('Entrenamiento no encontrado');
-    return session;
-  }
-
-  private presentWorkoutSession(session: WorkoutSession) {
-    const doneBlocks = session.blocks.filter(
-      (block) => block.status === 'done',
-    ).length;
-    const canceledBlocks = session.blocks.filter(
-      (block) => block.status === 'canceled',
-    ).length;
-    const totalBlocks = session.blocks.length;
-    return {
-      ...session,
-      totalBlocks,
-      doneBlocks,
-      canceledBlocks,
-      progressPercentage: totalBlocks
-        ? Math.round((doneBlocks / totalBlocks) * 100)
-        : 0,
     };
   }
 

@@ -56,10 +56,22 @@ test('the default settings build six days with warmup, strength blocks and final
 
 test('cardio HIIT exposes five branded effort levels and a complete minute guide', () => {
   const levels = TRAINING_PRESENTATION.cardio.hitLevels;
-  assert.deepEqual(levels.map(({ value }) => value), [1, 2, 3, 4, 5]);
-  assert.deepEqual(levels.map(({ face }) => face), ['🙂', '😊', '😐', '😣', '🥵']);
-  assert.equal(TRAINING_PRESENTATION.cardio.modes[1].label, 'Cardio HIIT · caminadora');
-  assert.doesNotMatch(TRAINING_PRESENTATION.cardio.descriptions.hiit, /Smart Fit/i);
+  assert.deepEqual(
+    levels.map(({ value }) => value),
+    [1, 2, 3, 4, 5],
+  );
+  assert.deepEqual(
+    levels.map(({ face }) => face),
+    ['🙂', '😊', '😐', '😣', '🥵'],
+  );
+  assert.equal(
+    TRAINING_PRESENTATION.cardio.modes[1].label,
+    'Cardio HIIT · caminadora',
+  );
+  assert.doesNotMatch(
+    TRAINING_PRESENTATION.cardio.descriptions.hiit,
+    /Smart Fit/i,
+  );
 
   const guide = new ExerciseCatalogService().cardioGuide(
     'treadmill',

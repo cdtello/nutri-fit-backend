@@ -84,7 +84,7 @@ export class UsersService {
       await this.ensureEmailIsAvailable(updateUserDto.email);
     }
 
-    Object.assign(user, updateUserDto);
+    this.assignDefined(user, updateUserDto);
     await this.usersRepository.save(user);
     return this.findOne(id);
   }
@@ -113,7 +113,7 @@ export class UsersService {
     >,
   ): Promise<User> {
     const user = await this.findOne(String(id));
-    Object.assign(user, data);
+    this.assignDefined(user, data);
     return this.usersRepository.save(user);
   }
 
@@ -129,6 +129,14 @@ export class UsersService {
       throw new ConflictException(
         'Ya existe un usuario con este correo electrónico',
       );
+    }
+  }
+
+  private assignDefined<T extends object>(target: T, changes: Partial<T>) {
+    for (const [key, value] of Object.entries(changes)) {
+      if (value !== undefined) {
+        Object.assign(target, { [key]: value });
+      }
     }
   }
 }
